@@ -66,7 +66,8 @@ export default function Header() {
               onClick={() => setCurrentView('storefront')}
               className="font-sans text-xs font-semibold tracking-[0.15em] uppercase pb-1 text-primary hover:opacity-70 transition-opacity flex items-center gap-1"
             >
-              ← Voltar à Boutique
+              <span className="hidden sm:inline">← Voltar à Boutique</span>
+              <span className="sm:hidden">← Voltar</span>
             </button>
           )}
         </div>
@@ -87,22 +88,20 @@ export default function Header() {
         {/* Right Side: Quick Actions */}
         <div className="flex items-center gap-3 md:gap-6 z-50">
           {/* Quick Admin/Dashboard Switcher (Subtle Indicator) */}
-          <button
-            onClick={() => setCurrentView(currentView === 'admin' ? 'storefront' : 'admin')}
-            title="Painel de Gestão"
-            className={`relative p-1.5 transition-all duration-300 flex items-center justify-center border ${
-              currentView === 'admin' 
-                ? 'bg-primary text-[#FBFBFA] border-primary' 
-                : 'text-neutral-meta border-transparent hover:text-primary hover:border-primary/20'
-            }`}
-          >
-            <Settings className="w-[18px] h-[18px]" />
-            {unreadOrdersCount > 0 && currentView !== 'admin' && (
-              <span className="absolute -top-1 -right-1 bg-error text-white text-[9px] font-bold font-sans w-[15px] h-[15px] flex items-center justify-center border border-[#FBFBFA] rounded-full animate-pulse">
-                {unreadOrdersCount}
-              </span>
-            )}
-          </button>
+          {currentView !== 'admin' && (
+            <button
+              onClick={() => setCurrentView('admin')}
+              title="Painel de Gestão"
+              className="relative p-1.5 transition-all duration-300 flex items-center justify-center border text-neutral-meta border-transparent hover:text-primary hover:border-primary/20"
+            >
+              <Settings className="w-[18px] h-[18px]" />
+              {unreadOrdersCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-error text-white text-[9px] font-bold font-sans w-[15px] h-[15px] flex items-center justify-center border border-[#FBFBFA] rounded-full animate-pulse">
+                  {unreadOrdersCount}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* Client Profile / Admin Quick Switch */}
           <button
