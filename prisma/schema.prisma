@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "cockroachdb"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  price       Float
+  category    String
+  gender      String   @default("Unissexo")
+  images      String[]
+  sizes       String[]
+  description String
+  details     String[]
+  inStock     Boolean  @default(true)
+  colors      Color[]
+  collectionId String?
+  collection   Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+}
+
+model Color {
+  id        String  @id @default(cuid())
+  name      String
+  code      String
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id             String      @id
+  clientName     String
+  clientLastName String
+  email          String
+  address        String
+  complement     String?
+  postalCode     String
+  city           String
+  date           DateTime    @default(now())
+  total          Float
+  status         String      @default("Pendente")
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productName String
+  price       Float
+  quantity    Int
+  size        String
+  colorName   String
+}
+
+model StoreSettings {
+  id              String      @id @default(cuid())
+  isSliderEnabled Boolean     @default(true)
+  heroSlides      HeroSlide[]
+}
+
+model HeroSlide {
+  id              String        @id @default(cuid())
+  image           String        
+  title           String        
+  subtitle        String        
+  storeSettingsId String
+  storeSettings   StoreSettings @relation(fields: [storeSettingsId], references: [id])
+}
+
+model Collection {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  image       String?
+  products    Product[]
+}
+
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  password   String
+  name       String
+  lastName   String?
+  role       String   @default("CUSTOMER") // "ADMIN" or "CUSTOMER"
+  address    String?
+  city       String?
+  postalCode String?
+  createdAt  DateTime @default(now())
+  orders     Order[]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AG Studio",
+  "description": "AG Studio - Alta Costura e Minimalismo Arquitetónico, curadoria exclusiva de vestuário estrutural com estética minimalista.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
