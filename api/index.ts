@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
 import pkg from '@prisma/client';
 const { PrismaClient } = pkg;
-import { INITIAL_PRODUCTS } from './src/data.js';
+import { INITIAL_PRODUCTS } from '../src/data.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import helmet from 'helmet';
@@ -707,7 +707,11 @@ app.put('/api/users/:id', async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`[Backend] AG Studio API listening on http://localhost:${port}`);
-});
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(port, () => {
+    console.log(`[Backend] AG Studio API listening on http://localhost:${port}`);
+  });
+}
+
+export default app;
 
