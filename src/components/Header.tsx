@@ -87,31 +87,20 @@ export default function Header() {
 
         {/* Right Side: Quick Actions */}
         <div className="flex items-center gap-3 md:gap-6 z-50">
-          {/* Quick Admin/Dashboard Switcher (Subtle Indicator) */}
-          {currentView !== 'admin' && (
-            <button
-              onClick={() => setCurrentView('admin')}
-              title="Painel de Gestão"
-              className="relative p-1.5 transition-all duration-300 flex items-center justify-center border text-neutral-meta border-transparent hover:text-primary hover:border-primary/20"
-            >
-              <Settings className="w-[18px] h-[18px]" />
-              {unreadOrdersCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-error text-white text-[9px] font-bold font-sans w-[15px] h-[15px] flex items-center justify-center border border-[#FBFBFA] rounded-full animate-pulse">
-                  {unreadOrdersCount}
-                </span>
-              )}
-            </button>
-          )}
-
           {/* Client Profile / Admin Quick Switch */}
           <button
             onClick={() => setCurrentView('admin')}
             title="Aceder como Administrador"
-            className={`p-1.5 text-neutral-meta hover:text-primary hover:bg-neutral-100 transition-colors ${
+            className={`relative p-1.5 text-neutral-meta hover:text-primary hover:bg-neutral-100 transition-colors ${
               currentView === 'admin' ? 'hidden' : 'block'
             }`}
           >
             <User className="w-[18px] h-[18px]" />
+            {unreadOrdersCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-error text-white text-[9px] font-bold font-sans w-[15px] h-[15px] flex items-center justify-center border border-[#FBFBFA] rounded-full animate-pulse">
+                {unreadOrdersCount}
+              </span>
+            )}
           </button>
 
           {/* Shopping Bag Button */}
