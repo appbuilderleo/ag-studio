@@ -7,6 +7,9 @@ const { PrismaClient } = pkg;
 import { INITIAL_PRODUCTS } from './src/data.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'ag-studio-super-secret-key';
 
@@ -16,7 +19,38 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3001;
 
-app.use(express.json({ limit: '50mb' }));
+// Security Middlewares
+app.use(helmet());
+
+// Configure CORS
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' 
+    ? process.env.FRONTEND_URL || 'https://ag-studio.vercel.app' 
+    : 'http://localhost:3000',
+  credentials: true
+}));
+
+// Global Rate Limiting
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 200, // Limit each IP to 200 requests per `window`
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Muitas requisições. Por favor, tente novamente mais tarde.' }
+});
+app.use(globalLimiter);
+
+// Login Rate Limiting (Stricter)
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 5, // Limit each IP to 5 requests per 15 minutes for login
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Muitas tentativas de login. Conta temporariamente bloqueada por 15 minutos.' }
+});
+
+// Reduce JSON payload limit to protect against DoS
+app.use(express.json({ limit: '10mb' }));
 
 const prisma = new PrismaClient();
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -137,7 +171,7 @@ app.post('/api/auth/register', async (req, res) => {
   }
 });
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
     
