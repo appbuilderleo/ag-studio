@@ -5,7 +5,7 @@ import nodemailer from 'nodemailer';
 import pkg from '@prisma/client';
 const { PrismaClient } = pkg;
 import { INITIAL_PRODUCTS } from '../src/data.js';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import helmet from 'helmet';
 import cors from 'cors';
